@@ -216,17 +216,90 @@ def _step_message(tool_calls) -> str:
 
 MAX_ITERATIONS = 25
 
+# Approximate token budget for chat history before we trigger compression.
+# gpt-4o-mini has a 128k context; we leave plenty of room for tool results and
+# the new query, so we compress when accumulated history exceeds ~6 000 words.
+_HISTORY_COMPRESS_WORDS = 6_000
+
+
+def _word_count(messages: list[dict]) -> int:
+    """Rough word count across all message contents (for history sizing)."""
+    total = 0
+    for m in messages:
+        content = m.get("content") or ""
+        if isinstance(content, list):
+            for part in content:
+                total += len(str(part).split())
+        else:
+            total += len(str(content).split())
+    return total
+
+
+async def _compress_history(
+    client: AsyncOpenAI,
+    model: str,
+    system_prompt: str,
+    history: list[dict],
+) -> list[dict]:
+    """
+    Ask the model to summarise the existing conversation into a compact block,
+    then return a fresh history containing only that summary as an assistant
+    message. The caller will append the new user turn afterwards.
+    """
+    logger.info("Compressing chat history (%d messages)…", len(history))
+    compress_messages = [
+        {"role": "system", "content": system_prompt},
+        *history,
+        {
+            "role": "user",
+            "content": (
+                "Please write a concise summary of our conversation so far "
+                "(key questions asked, technologies and nodes discussed, "
+                "conclusions reached). This summary will replace the full "
+                "history to keep context manageable. Be thorough but brief."
+            ),
+        },
+    ]
+    try:
+        resp = await client.chat.completions.create(
+            model=model,
+            messages=compress_messages,
+            temperature=0.3,
+            max_tokens=512,
+        )
+        summary = resp.choices[0].message.content or ""
+    except Exception as exc:
+        logger.warning("History compression failed: %s", exc)
+        # Fall back to keeping only the last 4 turns
+        return history[-4:]
+
+    return [
+        {
+            "role": "assistant",
+            "content": (
+                f"[Context summary from earlier in this conversation]\n{summary}"
+            ),
+        }
+    ]
+
 
 async def run_agent_stream(
     client: AsyncOpenAI,
     model: str,
     system_prompt: str,
     user_message: str,
+    history: list[dict] | None = None,
     max_iterations: int = MAX_ITERATIONS,
 ) -> AsyncIterator[str]:
     """
     ReAct agent loop that streams the final answer token-by-token.
     Intermediate step descriptions are yielded as __STEP__:<text>.
+
+    Args:
+        history: list of prior {role, content} dicts (alternating user/assistant).
+                 These are prepended after the system prompt so the model has
+                 multi-turn context. When the accumulated word count exceeds
+                 _HISTORY_COMPRESS_WORDS, history is automatically compressed.
 
     Flow per iteration:
       1. Call OpenAI (non-streaming) with tools enabled.
@@ -234,8 +307,14 @@ async def run_agent_stream(
       3. Final content → yield __STEP__:Composing answer…, then stream.
       4. max_iterations reached → force a final streaming answer.
     """
+    # --- Build history, compressing if too long ---
+    prior: list[dict] = list(history) if history else []
+    if _word_count(prior) > _HISTORY_COMPRESS_WORDS:
+        prior = await _compress_history(client, model, system_prompt, prior)
+
     messages: list[dict] = [
         {"role": "system", "content": system_prompt},
+        *prior,
         {"role": "user", "content": user_message},
     ]
 
