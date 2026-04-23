@@ -120,7 +120,8 @@ async def chat(
         async for token in run_agent_stream(
             _openai_client, settings.openai_model, SYSTEM_PROMPT, user_message, history=history
         ):
-            reply_parts.append(token)
+            if not token.startswith("__STEP__:"):  # skip step markers
+                reply_parts.append(token)
     except RateLimitError as exc:
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                             detail="OpenAI quota exceeded.") from exc

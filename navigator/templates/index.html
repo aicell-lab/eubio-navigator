@@ -24,146 +24,138 @@
       align-items: center;
       gap: 12px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      flex-shrink: 0;
     }
 
     header .logo {
-      width: 36px;
-      height: 36px;
-      background: white;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      color: #1565c0;
-      font-size: 14px;
-      flex-shrink: 0;
+      width: 36px; height: 36px;
+      background: white; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: #1565c0; font-size: 14px; flex-shrink: 0;
     }
 
     header h1 { font-size: 18px; font-weight: 600; }
     header p  { font-size: 12px; opacity: 0.8; }
 
     #chat-window {
-      flex: 1;
-      overflow-y: auto;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      flex: 1; overflow-y: auto; padding: 24px;
+      display: flex; flex-direction: column; gap: 16px;
     }
 
     .message {
-      display: flex;
-      gap: 10px;
-      max-width: 720px;
+      display: flex; gap: 10px; max-width: 760px;
       animation: fadeIn 0.2s ease;
     }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; } }
 
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
-
-    .message.user  { align-self: flex-end; flex-direction: row-reverse; }
+    .message.user      { align-self: flex-end; flex-direction: row-reverse; }
     .message.assistant { align-self: flex-start; }
 
     .avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 600;
-      flex-shrink: 0;
-      color: white;
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; flex-shrink: 0; color: white;
     }
-
-    .message.user     .avatar { background: #1565c0; }
+    .message.user      .avatar { background: #1565c0; }
     .message.assistant .avatar { background: #43a047; }
 
+    .msg-body { display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
+
     .bubble {
-      padding: 10px 14px;
-      border-radius: 16px;
-      font-size: 14px;
-      line-height: 1.6;
-      max-width: 100%;
-      word-break: break-word;
+      padding: 10px 14px; border-radius: 16px;
+      font-size: 14px; line-height: 1.65; word-break: break-word;
+    }
+    .message.user      .bubble { background: #1565c0; color: white; border-bottom-right-radius: 4px; }
+    .message.assistant .bubble {
+      background: white; border: 1px solid #e2e8f0; border-bottom-left-radius: 4px;
     }
 
-    .message.user     .bubble { background: #1565c0; color: white; border-bottom-right-radius: 4px; }
-    .message.assistant .bubble { background: white; border: 1px solid #e2e8f0; border-bottom-left-radius: 4px; }
+    /* Steps panel */
+    .steps-panel {
+      border: 1px solid #e2e8f0; border-radius: 10px;
+      overflow: hidden; font-size: 12px; background: #fafbff;
+    }
+    .steps-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 12px; background: #f0f4ff;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 10px; font-weight: 700; color: #64748b;
+      text-transform: uppercase; letter-spacing: 0.6px;
+    }
+    .steps-header .hide-btn {
+      cursor: pointer; font-size: 10px; color: #94a3b8;
+    }
+    .steps-header .hide-btn:hover { color: #64748b; }
+    .steps-list { padding: 6px 12px; }
+    .step-row {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 4px 0; color: #475569;
+    }
+    .step-icon { flex-shrink: 0; margin-top: 1px; font-size: 12px; }
+    .step-icon.done  { color: #22c55e; }
+    .step-icon.running { color: #3b82f6; }
+    .step-label { font-size: 11px; line-height: 1.4; color: #64748b; }
 
+    /* Collapsed pill */
+    .steps-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid #e2e8f0; border-radius: 20px;
+      padding: 2px 8px; cursor: pointer; font-size: 11px; color: #94a3b8;
+    }
+    .steps-pill:hover { background: #f1f5f9; }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block; width: 11px; height: 11px;
+      border: 2px solid #bfdbfe; border-top-color: #3b82f6;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Blinking cursor */
+    .cursor {
+      display: inline-block; width: 2px; height: 1em;
+      background: #1565c0; margin-left: 2px; vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* Typing dots */
     .typing-indicator span {
-      display: inline-block;
-      width: 7px; height: 7px;
-      background: #94a3b8;
-      border-radius: 50%;
-      margin: 0 2px;
+      display: inline-block; width: 7px; height: 7px;
+      background: #94a3b8; border-radius: 50%; margin: 0 2px;
       animation: bounce 1.2s infinite;
     }
     .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
     .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes bounce {
-      0%, 60%, 100% { transform: translateY(0); }
-      30% { transform: translateY(-6px); }
-    }
+    @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
 
     #input-area {
-      padding: 16px 24px;
-      background: white;
+      padding: 16px 24px; background: white;
       border-top: 1px solid #e2e8f0;
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
+      display: flex; gap: 10px; align-items: flex-end; flex-shrink: 0;
     }
 
     #message-input {
-      flex: 1;
-      padding: 10px 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 24px;
-      font-size: 14px;
-      resize: none;
-      outline: none;
-      font-family: inherit;
-      line-height: 1.5;
-      min-height: 44px;
-      max-height: 120px;
-      overflow-y: auto;
+      flex: 1; padding: 10px 14px;
+      border: 1px solid #cbd5e1; border-radius: 24px;
+      font-size: 14px; resize: none; outline: none;
+      font-family: inherit; line-height: 1.5;
+      min-height: 44px; max-height: 120px; overflow-y: auto;
       transition: border-color 0.15s;
     }
-
     #message-input:focus { border-color: #1565c0; }
 
     #send-btn {
-      background: #1565c0;
-      color: white;
-      border: none;
-      border-radius: 50%;
-      width: 44px;
-      height: 44px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: background 0.15s, transform 0.1s;
+      background: #1565c0; color: white; border: none; border-radius: 50%;
+      width: 44px; height: 44px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: background 0.15s, transform 0.1s;
     }
-
     #send-btn:hover   { background: #1976d2; }
     #send-btn:active  { transform: scale(0.95); }
     #send-btn:disabled { background: #90caf9; cursor: not-allowed; }
-
     #send-btn svg { width: 20px; height: 20px; fill: white; }
-
-    #auth-banner {
-      background: #fff3cd;
-      border: 1px solid #ffc107;
-      color: #856404;
-      padding: 10px 16px;
-      font-size: 13px;
-      text-align: center;
-      display: none;
-    }
   </style>
 </head>
 <body>
@@ -176,95 +168,180 @@
   </div>
 </header>
 
-<div id="auth-banner">
-  No authentication token found. Some features may be unavailable.
-  Please <a href="/">log in to the portal</a> first.
-</div>
-
 <div id="chat-window">
   <div class="message assistant">
     <div class="avatar">AI</div>
-    <div class="bubble">
-      Hello! I'm the <strong>Euro-BioImaging Research Navigator</strong>. I can help you
-      discover imaging technologies, find the right facility for your experiment, or guide
-      you through the access application process.<br/><br/>
-      What can I help you with today?
+    <div class="msg-body">
+      <div class="bubble">
+        Hello! I'm the <strong>Euro-BioImaging Research Navigator</strong>. I can help you
+        discover imaging technologies, find the right facility, or guide you through the
+        access application process.<br/><br/>What can I help you with today?
+      </div>
     </div>
   </div>
 </div>
 
 <div id="input-area">
-  <textarea
-    id="message-input"
-    rows="1"
-    placeholder="Ask about imaging technologies, facilities, or how to apply…"
-  ></textarea>
+  <textarea id="message-input" rows="1"
+    placeholder="Ask about imaging technologies, facilities, or how to apply…"></textarea>
   <button id="send-btn" title="Send">
     <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
   </button>
 </div>
 
 <script>
-  // --- Auth ---
   const params = new URLSearchParams(window.location.search);
-  const token = params.get('token') || localStorage.getItem('access_token');
-  if (!token) {
-    document.getElementById('auth-banner').style.display = 'block';
-  }
+  const token  = params.get('token') || localStorage.getItem('access_token');
 
-  // --- DOM refs ---
   const chatWindow = document.getElementById('chat-window');
   const input      = document.getElementById('message-input');
   const sendBtn    = document.getElementById('send-btn');
 
-  // --- Auto-resize textarea ---
+  // conversation history for multi-turn context
+  const history = [];
+
   input.addEventListener('input', () => {
     input.style.height = 'auto';
     input.style.height = Math.min(input.scrollHeight, 120) + 'px';
   });
-
-  // --- Send on Enter (Shift+Enter = newline) ---
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
-    }
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
   });
-
   sendBtn.addEventListener('click', sendMessage);
 
-  function appendMessage(role, text) {
-    const el = document.createElement('div');
-    el.className = `message ${role}`;
-    el.innerHTML = `
-      <div class="avatar">${role === 'user' ? 'You' : 'AI'}</div>
-      <div class="bubble">${escapeHtml(text).replace(/\n/g, '<br/>')}</div>
-    `;
-    chatWindow.appendChild(el);
-    chatWindow.scrollTop = chatWindow.scrollHeight;
-    return el;
+  function escapeHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
 
-  function appendTyping() {
+  function scrollBottom() {
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  }
+
+  // Append a user bubble immediately
+  function appendUser(text) {
+    const el = document.createElement('div');
+    el.className = 'message user';
+    el.innerHTML = `<div class="avatar">You</div>
+      <div class="msg-body"><div class="bubble">${escapeHtml(text).replace(/\n/g,'<br/>')}</div></div>`;
+    chatWindow.appendChild(el);
+    scrollBottom();
+  }
+
+  // Create an assistant message shell that we'll fill in during streaming
+  function createAssistantShell() {
     const el = document.createElement('div');
     el.className = 'message assistant';
-    el.id = 'typing';
-    el.innerHTML = `
-      <div class="avatar">AI</div>
-      <div class="bubble typing-indicator"><span></span><span></span><span></span></div>
-    `;
+
+    const stepsPanel = document.createElement('div');
+    stepsPanel.className = 'steps-panel';
+    stepsPanel.style.display = 'none';
+
+    const stepsHeader = document.createElement('div');
+    stepsHeader.className = 'steps-header';
+    stepsHeader.innerHTML = '<span>Reasoning</span>';
+    const hideBtn = document.createElement('span');
+    hideBtn.className = 'hide-btn';
+    hideBtn.textContent = 'Hide ▲';
+    hideBtn.onclick = () => collapsePill(el);
+    stepsHeader.appendChild(hideBtn);
+
+    const stepsList = document.createElement('div');
+    stepsList.className = 'steps-list';
+
+    stepsPanel.appendChild(stepsHeader);
+    stepsPanel.appendChild(stepsList);
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+
+    const msgBody = document.createElement('div');
+    msgBody.className = 'msg-body';
+    msgBody.appendChild(stepsPanel);
+    msgBody.appendChild(bubble);
+
+    el.innerHTML = '<div class="avatar">AI</div>';
+    el.appendChild(msgBody);
+
+    el._stepsPanel = stepsPanel;
+    el._stepsList  = stepsList;
+    el._bubble     = bubble;
+    el._steps      = [];
+    el._text       = '';
+
     chatWindow.appendChild(el);
-    chatWindow.scrollTop = chatWindow.scrollHeight;
+    scrollBottom();
     return el;
   }
 
-  function removeTyping() {
-    const el = document.getElementById('typing');
-    if (el) el.remove();
+  function addStep(el, label) {
+    // Mark previous running step as done
+    el._steps.forEach(s => {
+      if (s.status === 'running') {
+        s.status = 'done';
+        s.iconEl.className = 'step-icon done';
+        s.iconEl.textContent = '✓';
+      }
+    });
+    // Add new running step
+    const row = document.createElement('div');
+    row.className = 'step-row';
+    const icon = document.createElement('span');
+    icon.className = 'step-icon running';
+    icon.innerHTML = '<span class="spinner"></span>';
+    const lbl = document.createElement('span');
+    lbl.className = 'step-label';
+    lbl.textContent = label;
+    row.appendChild(icon);
+    row.appendChild(lbl);
+    el._stepsList.appendChild(row);
+    el._stepsPanel.style.display = 'block';
+    el._steps.push({ status: 'running', iconEl: icon });
+    scrollBottom();
   }
 
-  function escapeHtml(str) {
-    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function finaliseSteps(el) {
+    el._steps.forEach(s => {
+      if (s.status === 'running') {
+        s.status = 'done';
+        s.iconEl.className = 'step-icon done';
+        s.iconEl.textContent = '✓';
+      }
+    });
+    // Auto-collapse after 1.4s
+    if (el._steps.length > 0) {
+      setTimeout(() => collapsePill(el), 1400);
+    }
+  }
+
+  function collapsePill(el) {
+    const count = el._steps.length;
+    el._stepsPanel.style.display = 'none';
+    // Insert pill before bubble if not already there
+    if (!el._pill) {
+      const pill = document.createElement('div');
+      pill.className = 'steps-pill';
+      pill.innerHTML = `ℹ ${count} step${count !== 1 ? 's' : ''} ▾`;
+      pill.onclick = () => {
+        pill.style.display = 'none';
+        el._stepsPanel.style.display = 'block';
+        el._pill = null;
+      };
+      el._msgBody = el.querySelector('.msg-body');
+      el._msgBody.insertBefore(pill, el._bubble);
+      el._pill = pill;
+    }
+  }
+
+  function appendToken(el, token) {
+    el._text += token;
+    // Replace typing indicator with text on first token
+    el._bubble.innerHTML = escapeHtml(el._text).replace(/\n/g, '<br/>') + '<span class="cursor"></span>';
+    scrollBottom();
+  }
+
+  function finaliseBubble(el) {
+    el._bubble.innerHTML = escapeHtml(el._text).replace(/\n/g, '<br/>');
   }
 
   async function sendMessage() {
@@ -275,31 +352,60 @@
     input.style.height = 'auto';
     sendBtn.disabled = true;
 
-    appendMessage('user', text);
-    appendTyping();
+    appendUser(text);
+    const shell = createAssistantShell();
+
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
 
     try {
-      const headers = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
-      const res = await fetch('/api/chat', {
+      const res = await fetch('/api/chat/stream', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ message: text, history }),
       });
 
-      removeTyping();
-
-      if (!res.ok) {
+      if (!res.ok || !res.body) {
         const err = await res.json().catch(() => ({ detail: res.statusText }));
-        appendMessage('assistant', `Error: ${err.detail || res.statusText}`);
-      } else {
-        const data = await res.json();
-        appendMessage('assistant', data.reply);
+        shell._bubble.textContent = `Error: ${err.detail || res.statusText}`;
+        return;
       }
+
+      const reader  = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const data = line.slice(6).trim();
+          if (data === '[DONE]') break;
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed.type === 'step' && parsed.text) {
+              addStep(shell, parsed.text);
+            } else if (parsed.type === 'token' && parsed.token !== undefined) {
+              appendToken(shell, parsed.token);
+            }
+          } catch { /* ignore malformed */ }
+        }
+      }
+
+      finaliseSteps(shell);
+      finaliseBubble(shell);
+
+      // Save to history for multi-turn context
+      history.push({ role: 'user', content: text });
+      history.push({ role: 'assistant', content: shell._text });
+
     } catch (err) {
-      removeTyping();
-      appendMessage('assistant', `Connection error: ${err.message}`);
+      shell._bubble.textContent = `Connection error: ${err.message}`;
     } finally {
       sendBtn.disabled = false;
       input.focus();
