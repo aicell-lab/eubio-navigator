@@ -1,12 +1,12 @@
 image:
   repository: oeway/eubio-navigator
-  tag: "0.2.6"
+  tag: "0.2.8"
 
 existingSecret:
   name: navigator-secrets
 
 config:
-  corsOrigins: "https://navigator.bioimage.io,https://eap.eurobioimaging.eu,https://eb.aashvi.net"
+  corsOrigins: "https://navigator.bioimage.io,https://eap.eurobioimaging.eu,https://eb.aashvi.net,http://localhost:5173,https://dev.eurobioimaging-access.eu,https://eurobioimaging-access.eu"
   openaiModel: "gpt-4o-mini"
   logLevel: "info"
 
