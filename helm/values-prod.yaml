@@ -1,6 +1,6 @@
 image:
   repository: oeway/eubio-navigator
-  tag: "0.2.1"
+  tag: "0.2.6"
 
 existingSecret:
   name: navigator-secrets

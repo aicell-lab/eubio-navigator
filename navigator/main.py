@@ -12,7 +12,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from openai import AsyncOpenAI, RateLimitError
 from pydantic import BaseModel
 
-from navigator.agent import run_agent_stream
+from navigator.synthesizer import stream_combined_pipeline
+from navigator.eurobioimaging import ensure_loaded
 from navigator.auth import get_current_user
 from navigator.config import settings
 
@@ -24,10 +25,27 @@ else:
     except ImportError:
         from typing_extensions import Annotated
 
+import asyncio
+import logging
+
+_logger = logging.getLogger(__name__)
+
+
+async def _preload_db() -> None:
+    """Download and cache the Euro-BioImaging index on startup."""
+    try:
+        _logger.info("Pre-loading Euro-BioImaging database index…")
+        await ensure_loaded()
+        _logger.info("Euro-BioImaging database ready.")
+    except Exception as exc:
+        _logger.error("Failed to pre-load database: %s", exc)
+
+
 app = FastAPI(
     title="AI Research Navigator",
-    description="Euro-BioImaging AI assistant — ReAct agent with tool calling.",
-    version="0.2.0",
+    description="Euro-BioImaging AI assistant — retrieval-first + ReAct agent.",
+    version="0.2.2",
+    on_startup=[_preload_db],
 )
 
 app.add_middleware(
@@ -49,15 +67,20 @@ SYSTEM_PROMPT = (
     "and services across the Euro-BioImaging network, and to guide them through "
     "the access application process.\n\n"
     "## How to behave\n"
-    "- Always search the Euro-BioImaging database using the `search_eurobioimaging` tool "
-    "before answering questions about specific technologies, nodes, or services.\n"
-    "- You may call the tool multiple times with refined or follow-up queries "
-    "(multi-hop reasoning).\n"
-    "- Synthesise results into a clear, helpful answer.\n"
-    "- Format responses in Markdown (bold, bullet lists, headings).\n"
-    "- Be concise, scientifically accurate, and cite specific nodes or technologies "
-    "mentioned in the search results.\n"
-    "- If a search returns no useful results, rephrase and try again before giving up."
+    "- A Pre-Retrieved Context block may already be present in your system prompt — "
+    "use it as your authoritative starting point. It contains real DB data.\n"
+    "- Use `fulltext_search` to discover additional technologies and nodes, especially "
+    "when the pre-retrieved context does not fully answer the question.\n"
+    "- Then use `read_tech_details` and `read_node_details` for full information on "
+    "the most relevant hits before composing your answer.\n"
+    "- For country-specific queries, use `read_nodes_by_country` to list all nodes.\n"
+    "- Always name specific facilities (nodes) with their country, and specific "
+    "technologies with a brief scientific description. Never use placeholder links.\n"
+    "- You may call tools multiple times with different queries to cover all angles.\n"
+    "- Format responses in Markdown (bold names, bullet lists, ## headings).\n"
+    "- End every response with a brief ## Next Steps section telling the user "
+    "how to apply via the Euro-BioImaging Access Portal at https://eap.eurobioimaging.eu.\n"
+    "- Be scientifically accurate and helpful — better than a generic search engine."
 )
 
 
@@ -117,7 +140,7 @@ async def chat(
 
     reply_parts: list[str] = []
     try:
-        async for token in run_agent_stream(
+        async for token in stream_combined_pipeline(
             _openai_client, settings.openai_model, SYSTEM_PROMPT, user_message, history=history
         ):
             if not token.startswith("__STEP__:"):  # skip step markers
@@ -149,7 +172,7 @@ async def chat_stream(
 
     async def generate():
         try:
-            async for token in run_agent_stream(
+            async for token in stream_combined_pipeline(
                 _openai_client, settings.openai_model, SYSTEM_PROMPT, user_message, history=history
             ):
                 if token.startswith("__STEP__:"):

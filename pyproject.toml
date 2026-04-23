@@ -14,6 +14,7 @@ dependencies = [
     "python-dotenv>=1.0.0",
     "httpx>=0.28.0",
     "openai>=1.54.0",
+    "bm25s>=0.2.0",
 ]
 
 [project.optional-dependencies]

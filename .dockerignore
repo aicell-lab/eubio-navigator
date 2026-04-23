@@ -1,0 +1,48 @@
+# Git
+.git
+.gitignore
+
+# Python artifacts
+__pycache__
+*.py[cod]
+*.pyo
+.pytest_cache
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv
+venv/
+env/
+
+# Development files
+.env
+.env.*
+!.env.example
+
+# Test files
+tests/
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Docs (already in README.md)
+docs/
+
+# CI
+.github/
+.gitlab-ci.yml
+
+# Secrets (never bake into image)
+keys/
+
+# Jupyter
+*.ipynb
+
+# Misc
+*.log
