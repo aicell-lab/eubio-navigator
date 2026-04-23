@@ -1,0 +1,52 @@
+image:
+  repository: oeway/eubio-navigator
+  tag: "0.2.0"
+
+existingSecret:
+  name: navigator-secrets
+
+config:
+  corsOrigins: "https://navigator.bioimage.io,https://eap.eurobioimaging.eu,https://eb.aashvi.net"
+  openaiModel: "gpt-4o-mini"
+  logLevel: "info"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+  seccompProfile:
+    type: RuntimeDefault
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: navigator.bioimage.io
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: navigator-tls
+      hosts:
+        - navigator.bioimage.io
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
